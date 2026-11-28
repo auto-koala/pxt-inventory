@@ -3,6 +3,7 @@
 namespace inventory {
     const itemRegistry: Item[] = []
     const inventoryRegistry: Inventory[] = []
+    const MAX_ITEMS = 1000
 
     let slotSelectedEvent: (targetInventory: Inventory, selectedColumn: number, selectedRow: number) => void = null
     let itemSelectedEvent: (targetInventory: Inventory, selectedItem: Item) => void = null
@@ -60,10 +61,18 @@ namespace inventory {
     //% stackSize.defl=16
     export function createItem(id: number, image: Image, stackSize?: number, name?: string) {
         if (getItemFromId(id) !== null) {
-            throw "ERROR: Item already exists with that ID"
+            throw "ItemError - Item already exists with that ID"
         }
+
+        if (id >= MAX_ITEMS) {
+            throw `ItemError - Id cannot be greater than ${MAX_ITEMS - 1}`
+        }
+
         let newItem = new Item(id, name, image, stackSize)
-        itemRegistry.push(newItem)
+        while (id >= itemRegistry.length) {
+            itemRegistry.push(null)
+        }
+        itemRegistry[id] = newItem
     }
 
     /**
